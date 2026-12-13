@@ -1,0 +1,52 @@
+name: build-index
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild every pack
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [pack-updated]
+
+concurrency:
+  group: index-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:cli
+      - run: npm run build:admin
+      - id: index
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE: ${{ github.event.inputs.force == 'true' || github.event.client_payload.force == true }}
+        run: |
+          FLAG=""
+          if [ "$FORCE" = "true" ]; then FLAG="--force"; fi
+          node dist-cli/cli.js --out dist --previous-url "${{ vars.PAGES_URL }}" $FLAG
+      - run: mkdir -p dist/admin && cp -r admin/dist/. dist/admin/
+      - env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler pages deploy dist --project-name "${{ vars.PAGES_PROJECT }}" --branch main
+      - if: steps.index.outcome == 'failure'
+        run: |
+          echo "One or more packs failed, see the index step"
+          exit 1
