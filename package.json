@@ -7,7 +7,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:cli": "tsc -p tsconfig.build.json"
+    "build:cli": "esbuild src/build/cli.ts --bundle --platform=node --format=esm --outfile=dist-cli/cli.js --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\""
   },
   "dependencies": {
     "ajv": "^8.20.0",
