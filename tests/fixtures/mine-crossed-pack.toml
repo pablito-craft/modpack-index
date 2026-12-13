@@ -1,0 +1,14 @@
+name = "Mine Crossed"
+author = "p4tit0z"
+description = "Simple modpack made to test the \"Crossed\" mod"
+pack-format = "packwiz:1.1.0"
+version = "1.0.2"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "eef07c8ea67ae65a99c073d8952424ce332d6a08bad6f82e447f8de4aa703052"
+
+[versions]
+minecraft = "26.1.2"
+neoforge = "26.1.2.130"
