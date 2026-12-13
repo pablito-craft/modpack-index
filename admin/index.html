@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Modpack Index</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Modpack Index</h1>
+      <span id="who"></span>
+    </header>
+    <p id="status"></p>
+    <main id="app" hidden>
+      <nav>
+        <button type="button" data-tab="packs">Packs</button>
+        <button type="button" data-tab="builds">Builds</button>
+        <button type="button" data-tab="admins">Administradores</button>
+      </nav>
+      <section id="panel-packs"></section>
+      <section id="panel-builds" hidden></section>
+      <section id="panel-admins" hidden></section>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
