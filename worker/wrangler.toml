@@ -1,0 +1,15 @@
+name = "modpack-index"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+INDEX_REPO = "pablito-craft/modpack-index"
+ACCESS_TEAM_DOMAIN = "REPLACE.cloudflareaccess.com"
+ACCESS_AUD = "REPLACE"
+OWNER_EMAIL = "REPLACE"
+
+[[kv_namespaces]]
+binding = "ADMINS"
+id = "REPLACE"
+
+# routes = [{ pattern = "REPLACE_DOMAIN/hook", zone_name = "REPLACE_ZONE" }, { pattern = "REPLACE_DOMAIN/api/*", zone_name = "REPLACE_ZONE" }]
