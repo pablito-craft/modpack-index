@@ -10,6 +10,9 @@ OWNER_EMAIL = "REPLACE"
 
 [[kv_namespaces]]
 binding = "ADMINS"
-id = "REPLACE"
+id = "ca2ef71fe4b54ed78137eff580e59130"
 
-# routes = [{ pattern = "REPLACE_DOMAIN/hook", zone_name = "REPLACE_ZONE" }, { pattern = "REPLACE_DOMAIN/api/*", zone_name = "REPLACE_ZONE" }]
+routes = [
+  { pattern = "modpacks.birblabs.com/hook", zone_name = "birblabs.com" },
+  { pattern = "modpacks.birblabs.com/api/*", zone_name = "birblabs.com" },
+]
