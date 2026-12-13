@@ -7,6 +7,7 @@ export interface ApiPack {
 export interface ApiAdmin {
   email: string;
   role: 'owner' | 'admin';
+  addedBy?: string;
 }
 export interface ApiBuild {
   id: number;
@@ -83,7 +84,7 @@ export function renderAdmins(
   for (const admin of admins) {
     const row = el('tr');
     const action = el('td');
-    if (isOwner && admin.role !== 'owner') {
+    if (isOwner && admin.addedBy !== 'system') {
       const button = el('button', strings.admins.remove, { type: 'button', 'data-email': admin.email });
       button.addEventListener('click', () => handlers.onRemove(admin.email));
       action.append(button);

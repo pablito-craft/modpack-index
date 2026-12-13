@@ -60,4 +60,24 @@ describe('verifyAccessJwt', () => {
     const req = new Request('https://x/', { headers: { 'Cf-Access-Jwt-Assertion': none } });
     await expect(verifyAccessJwt(req, makeEnv(), fetchFn)).rejects.toMatchObject({ status: 401 });
   });
+
+  it('refetches the keys once when the kid is unknown (key rotation)', async () => {
+    const old = await makeKeyPair();
+    const fresh = await makeKeyPair();
+    let published = [old.jwk];
+    let fetches = 0;
+    const fetchFn = (async () => { fetches++; return Response.json({ keys: published }); }) as typeof fetch;
+    const req = async (token: string) => new Request('https://x/', { headers: { 'Cf-Access-Jwt-Assertion': token } });
+    await verifyAccessJwt(await req(await signJwt(old.privateKey, claims())), makeEnv(), fetchFn);
+    published = [{ ...fresh.jwk, kid: 'k2' }];
+    const token = await signJwt(fresh.privateKey, claims(), { alg: 'RS256', kid: 'k2' });
+    expect(await verifyAccessJwt(await req(token), makeEnv(), fetchFn)).toEqual({ email: 'user@example.com' });
+    expect(fetches).toBe(2);
+  });
+
+  it('rejects a token that is not valid yet', async () => {
+    const { privateKey, fetchFn, request } = await setup();
+    const token = await signJwt(privateKey, claims({ nbf: now + 3600 }));
+    await expect(verifyAccessJwt(await request(token), makeEnv(), fetchFn)).rejects.toMatchObject({ status: 401 });
+  });
 });

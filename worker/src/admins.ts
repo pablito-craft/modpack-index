@@ -41,6 +41,7 @@ export async function addAdmin(env: Env, by: Admin, email: string, role: Admin['
   if (!EMAIL.test(key)) throw new HttpError(422, 'Invalid email');
   if (role !== 'owner' && role !== 'admin') throw new HttpError(422, 'Invalid role');
   if (key === normalize(env.OWNER_EMAIL)) throw new HttpError(409, 'Already the configured owner');
+  if (await env.ADMINS.get(PREFIX + key)) throw new HttpError(409, 'Admin already exists');
   const admin: Admin = { email: key, role, addedBy: by.email, addedAt: new Date().toISOString() };
   await env.ADMINS.put(PREFIX + key, JSON.stringify(admin));
   return admin;

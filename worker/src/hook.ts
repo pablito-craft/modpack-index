@@ -1,6 +1,7 @@
 import type { Source } from '../../src/shared/types';
 import type { Env } from './env';
 
+const GITHUB_COMMIT_LIMIT = 20;
 const encoder = new TextEncoder();
 
 export async function verifyHmac(secret: string, body: string, header: string | null): Promise<boolean> {
@@ -39,7 +40,7 @@ export async function dispatchWorkflow(env: Env, force: boolean, fetchFn: typeof
 export async function handleHook(
   req: Request,
   env: Env,
-  sources: Source[],
+  loadSources: () => Promise<Source[]>,
   fetchFn: typeof fetch = fetch,
 ): Promise<Response> {
   const body = await req.text();
@@ -55,12 +56,14 @@ export async function handleHook(
     return new Response('invalid payload', { status: 400 });
   }
   const repo = payload.repository?.full_name?.toLowerCase();
-  const tracked = sources.some((s) => s.repo.toLowerCase() === repo);
-  const onDefaultBranch = payload.ref === `refs/heads/${payload.repository?.default_branch}`;
-  const touchesPack = (payload.commits ?? []).some((c) =>
+  const source = (await loadSources()).find((s) => s.repo.toLowerCase() === repo);
+  const branch = source?.branch ?? payload.repository?.default_branch;
+  const commits = payload.commits ?? [];
+  const truncated = commits.length >= GITHUB_COMMIT_LIMIT;
+  const touchesPack = commits.some((c) =>
     [...(c.added ?? []), ...(c.modified ?? []), ...(c.removed ?? [])].includes('pack.toml'),
   );
-  if (!tracked || !onDefaultBranch || !touchesPack) return new Response('ignored', { status: 202 });
+  if (!source || payload.ref !== `refs/heads/${branch}` || !(touchesPack || truncated)) return new Response('ignored', { status: 202 });
 
   await dispatchWorkflow(env, false, fetchFn);
   return new Response('dispatched', { status: 202 });

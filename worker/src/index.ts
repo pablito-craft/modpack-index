@@ -14,7 +14,7 @@ async function loadSources(env: Env): Promise<Source[]> {
 
 export async function route(req: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(req.url);
-  if (pathname === '/hook' && req.method === 'POST') return handleHook(req, env, await loadSources(env));
+  if (pathname === '/hook' && req.method === 'POST') return handleHook(req, env, () => loadSources(env));
   if (pathname.startsWith('/api/')) return handleApi(req, env);
   return new Response('not found', { status: 404 });
 }

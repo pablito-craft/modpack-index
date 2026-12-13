@@ -32,6 +32,18 @@ describe('data files', () => {
     }
   });
 
+  it('sources schema rejects dot segments', () => {
+    const validate = ajv.compile(read('schema/sources.schema.json'));
+    expect(validate([{ repo: '../user' }])).toBe(false);
+    expect(validate([{ repo: 'owner/..' }])).toBe(false);
+  });
+
+  it('every pack category used by the packs exists', () => {
+    const ids = read('categories.json').map((c: { id: string }) => c.id);
+    expect(ids).toContain('miscellaneous');
+    expect(ids).toContain('horror');
+  });
+
   it('pack and index schemas compile', () => {
     expect(() => ajv.compile(read('schema/pack.schema.json'))).not.toThrow();
     expect(() => ajv.compile(read('schema/index.schema.json'))).not.toThrow();

@@ -31,8 +31,8 @@ describe('renderPacks', () => {
 
 describe('renderAdmins', () => {
   const admins = [
-    { email: 'o@x.com', role: 'owner' as const },
-    { email: 'a@x.com', role: 'admin' as const },
+    { email: 'o@x.com', role: 'owner' as const, addedBy: 'system' },
+    { email: 'a@x.com', role: 'admin' as const, addedBy: 'o@x.com' },
   ];
 
   it('shows add and remove controls for owners', () => {
@@ -42,6 +42,21 @@ describe('renderAdmins', () => {
     expect(el.querySelector('form')).not.toBeNull();
     el.querySelector<HTMLButtonElement>('button[data-email="a@x.com"]')!.click();
     expect(handlers.onRemove).toHaveBeenCalledWith('a@x.com');
+    expect(el.querySelector('button[data-email="o@x.com"]')).toBeNull();
+  });
+
+  it('offers Remove for stored owners but never for the configured one', () => {
+    const el = root();
+    renderAdmins(
+      el,
+      [
+        { email: 'o@x.com', role: 'owner', addedBy: 'system' },
+        { email: 'b@x.com', role: 'owner', addedBy: 'o@x.com' },
+      ],
+      'owner',
+      { onAdd: vi.fn(), onRemove: vi.fn() },
+    );
+    expect(el.querySelector('button[data-email="b@x.com"]')).not.toBeNull();
     expect(el.querySelector('button[data-email="o@x.com"]')).toBeNull();
   });
 

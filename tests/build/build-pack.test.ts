@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createGithubSource, type GithubSource } from '../../src/build/github';
+import { RepoNotFoundError, createGithubSource, type GithubSource } from '../../src/build/github';
 import { buildPack } from '../../src/build/build-pack';
 import { ValidationError, type RawMod } from '../../src/build/pack-files';
 import type { CategoryDef, ModEntry } from '../../src/shared/types';
@@ -76,8 +76,20 @@ describe('buildPack', () => {
     const gh = fakeGithub(baseFiles());
     const second = await buildPack({ source, categories, gh, enrich, previous: first.pack, now });
     expect(second.skipped).toBe(true);
-    expect(second.pack).toBe(first.pack);
+    expect(second.pack).toEqual(first.pack);
     expect((gh as unknown as { fetched: string[] }).fetched.some((p) => p.startsWith('mods/'))).toBe(false);
+  });
+
+  it('applies a category change even when the version did not change', async () => {
+    const wide: CategoryDef[] = [
+      { id: 'adventure', name: names, subcategories: [{ id: 'exploration', name: names }, { id: 'story', name: names }] },
+    ];
+    const first = await buildPack({ source, categories: wide, gh: fakeGithub(baseFiles()), enrich, now });
+    const files = { ...baseFiles(), 'birb-pack.toml': 'category = "adventure"\nsubcategory = "story"\n' };
+    const second = await buildPack({ source, categories: wide, gh: fakeGithub(files), enrich, previous: first.pack, now });
+    expect(second.skipped).toBe(true);
+    expect(second.pack).toMatchObject({ category: 'adventure', subcategory: 'story', version: '0.0.3' });
+    expect(second.pack.mods).toBe(first.pack.mods);
   });
 
   it('fails with a clear error when birb-pack.toml is missing', async () => {
@@ -143,5 +155,12 @@ describe('createGithubSource', () => {
     const fetchFn = (async () => new Response('', { status: 500 })) as typeof fetch;
     const gh = createGithubSource(undefined, fetchFn, { sleep: async () => {} });
     await expect(gh.getText('o/r', 'a.toml', 'main')).rejects.toThrow(/500/);
+  });
+
+  it('throws RepoNotFoundError only for a missing repository', async () => {
+    const gone = createGithubSource(undefined, (async () => new Response('', { status: 404 })) as typeof fetch);
+    await expect(gone.getRepoInfo('o/r')).rejects.toBeInstanceOf(RepoNotFoundError);
+    const down = createGithubSource(undefined, (async () => new Response('', { status: 500 })) as typeof fetch, { sleep: async () => {} });
+    await expect(down.getRepoInfo('o/r')).rejects.not.toBeInstanceOf(RepoNotFoundError);
   });
 });

@@ -7,6 +7,7 @@ export interface FakeState {
   puts: { message: string; content: unknown }[];
   dispatches: unknown[];
   failNextPut: number;
+  injectOnConflict?: { repo: string };
   repos: Record<string, { files: Record<string, string>; defaultBranch?: string }>;
   categories: unknown;
 }
@@ -51,6 +52,7 @@ export async function createWorld(over: Partial<FakeState> = {}) {
       const body = JSON.parse(String(init?.body)) as { message: string; content: string; sha: string };
       if (state.failNextPut > 0) {
         state.failNextPut--;
+        if (state.injectOnConflict) state.sources.push(state.injectOnConflict);
         state.sha++;
         return new Response('conflict', { status: 409 });
       }
@@ -73,6 +75,7 @@ export async function createWorld(over: Partial<FakeState> = {}) {
     }
     const repoMatch = url.pathname.match(/^\/repos\/([^/]+\/[^/]+)$/);
     if (url.hostname === 'api.github.com' && repoMatch) {
+      if (repoMatch[1] === 'pablito-craft/flaky') return new Response('', { status: 503 });
       const repo = state.repos[repoMatch[1] as string];
       return repo
         ? Response.json({ description: 'd', default_branch: repo.defaultBranch ?? 'main' })

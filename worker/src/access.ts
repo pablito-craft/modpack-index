@@ -12,9 +12,9 @@ export function clearJwksCache(): void {
   jwksCache.clear();
 }
 
-async function getKeys(domain: string, fetchFn: typeof fetch): Promise<Jwk[]> {
+async function getKeys(domain: string, fetchFn: typeof fetch, refresh = false): Promise<Jwk[]> {
   const cached = jwksCache.get(domain);
-  if (cached && cached.expires > Date.now()) return cached.keys;
+  if (!refresh && cached && cached.expires > Date.now()) return cached.keys;
   const response = await fetchFn(`https://${domain}/cdn-cgi/access/certs`);
   if (!response.ok) throw new HttpError(401, 'Unable to load Access keys');
   const { keys } = (await response.json()) as { keys: Jwk[] };
@@ -42,7 +42,8 @@ export async function verifyAccessJwt(
   try {
     const header = JSON.parse(decoder.decode(fromB64url(rawHeader))) as { alg?: string; kid?: string };
     if (header.alg !== 'RS256') throw new HttpError(401, 'Unsupported algorithm');
-    const jwk = (await getKeys(env.ACCESS_TEAM_DOMAIN, fetchFn)).find((k) => k.kid === header.kid);
+    let jwk = (await getKeys(env.ACCESS_TEAM_DOMAIN, fetchFn)).find((k) => k.kid === header.kid);
+    if (!jwk) jwk = (await getKeys(env.ACCESS_TEAM_DOMAIN, fetchFn, true)).find((k) => k.kid === header.kid);
     if (!jwk) throw new HttpError(401, 'Unknown signing key');
     const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, [
       'verify',
@@ -58,6 +59,7 @@ export async function verifyAccessJwt(
     const claims = JSON.parse(decoder.decode(fromB64url(rawClaims))) as {
       aud?: string | string[];
       exp?: number;
+      nbf?: number;
       iss?: string;
       email?: string;
     };
@@ -65,6 +67,7 @@ export async function verifyAccessJwt(
     if (!audiences.includes(env.ACCESS_AUD)) throw new HttpError(401, 'Wrong audience');
     if (claims.iss !== `https://${env.ACCESS_TEAM_DOMAIN}`) throw new HttpError(401, 'Wrong issuer');
     if (typeof claims.exp !== 'number' || claims.exp * 1000 <= Date.now()) throw new HttpError(401, 'Token expired');
+    if (typeof claims.nbf === 'number' && claims.nbf * 1000 > Date.now()) throw new HttpError(401, 'Token not valid yet');
     if (typeof claims.email !== 'string' || !claims.email) throw new HttpError(401, 'Token has no email');
     return { email: claims.email.toLowerCase() };
   } catch (error) {

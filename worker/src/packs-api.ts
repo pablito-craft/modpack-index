@@ -1,4 +1,4 @@
-import { createGithubSource } from '../../src/build/github';
+import { RepoNotFoundError, createGithubSource } from '../../src/build/github';
 import { ValidationError, parseBirbPack, parsePackToml } from '../../src/build/pack-files';
 import { toPackId } from '../../src/shared/slug';
 import type { CategoryDef } from '../../src/shared/types';
@@ -22,7 +22,7 @@ function audit(admin: Admin, action: string, detail: Record<string, unknown> = {
   console.log(JSON.stringify({ action, email: admin.email, at: new Date().toISOString(), ...detail }));
 }
 
-const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const REPO = /^(?!\.{1,2}\/)[A-Za-z0-9_.-]+\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
 
 async function readBody(req: Request): Promise<Record<string, unknown>> {
   try {
@@ -35,12 +35,13 @@ async function readBody(req: Request): Promise<Record<string, unknown>> {
 }
 
 async function validateNewPack(env: Env, repo: string, fetchFn: typeof fetch): Promise<void> {
-  const gh = createGithubSource(env.GITHUB_TOKEN, fetchFn);
+  const gh = createGithubSource(env.GITHUB_TOKEN, fetchFn, { attempts: 1 });
   let info;
   try {
     info = await gh.getRepoInfo(repo);
-  } catch {
-    throw new HttpError(422, `Repository ${repo} not found or not accessible`);
+  } catch (error) {
+    if (error instanceof RepoNotFoundError) throw new HttpError(422, `Repository ${repo} not found or not accessible`);
+    throw new HttpError(502, 'GitHub is unavailable, try again');
   }
   const packText = await gh.getText(repo, 'pack.toml', info.defaultBranch);
   if (packText === null) throw new HttpError(422, `${repo}: pack.toml not found`);
@@ -72,14 +73,17 @@ async function route(req: Request, env: Env, admin: Admin, fetchFn: typeof fetch
   if (pathname === '/api/packs' && method === 'POST') {
     const body = await readBody(req);
     const repo = typeof body.repo === 'string' ? body.repo.trim() : '';
-    if (!REPO.test(repo)) throw new HttpError(422, 'repo must look like owner/name');
+    if (!REPO.test(repo) || toPackId(repo) === '') throw new HttpError(422, 'repo must look like owner/name');
     const { list } = await readSources(env, fetchFn);
     if (list.some((s) => s.repo.toLowerCase() === repo.toLowerCase() || toPackId(s.repo) === toPackId(repo))) {
       throw new HttpError(409, 'Pack already in sources.json');
     }
     await validateNewPack(env, repo, fetchFn);
     audit(admin, 'add-pack', { repo });
-    await updateSources(env, admin.email, (current) => [...current, { repo }], `feat(sources): add ${repo}`, fetchFn);
+    await updateSources(env, admin.email, (current) => {
+        if (current.some((s) => toPackId(s.repo) === toPackId(repo))) throw new HttpError(409, 'Pack already in sources.json');
+        return [...current, { repo }];
+      }, `feat(sources): add ${repo}`, fetchFn);
     await dispatchWorkflow(env, false, fetchFn);
     return json({ id: toPackId(repo), repo }, 201);
   }

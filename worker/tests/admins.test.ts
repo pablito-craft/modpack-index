@@ -50,4 +50,12 @@ describe('admins', () => {
     await expect(addAdmin(env, owner, 'not-an-email', 'admin')).rejects.toMatchObject({ status: 422 });
     await expect(addAdmin(env, owner, 'a@example.com', 'root' as 'admin')).rejects.toMatchObject({ status: 422 });
   });
+
+  it('does not overwrite an existing admin', async () => {
+    const env = makeEnv();
+    const owner = (await getAdmin(env, 'owner@example.com'))!;
+    await addAdmin(env, owner, 'a@example.com', 'admin');
+    await expect(addAdmin(env, owner, 'A@example.com', 'owner')).rejects.toMatchObject({ status: 409 });
+    expect((await getAdmin(env, 'a@example.com'))?.role).toBe('admin');
+  });
 });

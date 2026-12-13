@@ -296,5 +296,57 @@
         }
       }
     ]
+  },
+  {
+    "id": "horror",
+    "name": {
+      "pt-BR": "Terror",
+      "en-US": "Horror",
+      "es": "Terror"
+    },
+    "subcategories": [
+      {
+        "id": "apocalypse",
+        "name": {
+          "pt-BR": "Apocalipse",
+          "en-US": "Apocalypse",
+          "es": "Apocalipsis"
+        }
+      },
+      {
+        "id": "survival-horror",
+        "name": {
+          "pt-BR": "Survival horror",
+          "en-US": "Survival horror",
+          "es": "Survival horror"
+        }
+      },
+      {
+        "id": "supernatural",
+        "name": {
+          "pt-BR": "Sobrenatural",
+          "en-US": "Supernatural",
+          "es": "Sobrenatural"
+        }
+      }
+    ]
+  },
+  {
+    "id": "miscellaneous",
+    "name": {
+      "pt-BR": "Variado",
+      "en-US": "Miscellaneous",
+      "es": "Variado"
+    },
+    "subcategories": [
+      {
+        "id": "general",
+        "name": {
+          "pt-BR": "Geral",
+          "en-US": "General",
+          "es": "General"
+        }
+      }
+    ]
   }
 ]

@@ -51,13 +51,14 @@ export async function buildPack(args: BuildPackArgs): Promise<BuildPackResult> {
   if (packText === null) throw new ValidationError(`${source.repo}: pack.toml not found`);
   const parsed = parsePackToml(packText);
 
-  if (previous && previous.version === parsed.version) {
-    return { pack: previous, icon: null, skipped: true };
-  }
-
   const birbText = await gh.getText(source.repo, 'birb-pack.toml', ref);
   if (birbText === null) throw new ValidationError(`${source.repo}: birb-pack.toml not found`);
   const { category, subcategory } = parseBirbPack(birbText, categories);
+
+  if (previous && previous.version === parsed.version) {
+    const pack = previous.category === category && previous.subcategory === subcategory ? previous : { ...previous, category, subcategory };
+    return { pack, icon: null, skipped: true };
+  }
 
   const indexText = await gh.getText(source.repo, 'index.toml', ref);
   if (indexText === null) throw new ValidationError(`${source.repo}: index.toml not found`);

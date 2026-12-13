@@ -103,6 +103,28 @@ describe('packs', () => {
   });
 });
 
+describe('input hardening', () => {
+  it('rejects dot segments and names that reduce to an empty id', async () => {
+    const world = await createWorld();
+    for (const repo of ['../user', 'owner/..', './x', 'owner/___', 'owner/.']) {
+      expect((await call(world, '/api/packs', { method: 'POST', body: { repo } })).status).toBe(422);
+    }
+  });
+
+  it('does not duplicate a repo added concurrently by someone else', async () => {
+    const world = await createWorld({ failNextPut: 1, injectOnConflict: { repo: 'pablito-craft/new-pack' } });
+    const res = await call(world, '/api/packs', { method: 'POST', body: { repo: 'pablito-craft/new-pack' } });
+    expect(res.status).toBe(409);
+    expect(world.state.sources.filter((s) => s.repo === 'pablito-craft/new-pack')).toHaveLength(1);
+  });
+
+  it('reports GitHub outages as 502, not as a missing repository', async () => {
+    const world = await createWorld();
+    expect((await call(world, '/api/packs', { method: 'POST', body: { repo: 'pablito-craft/flaky' } })).status).toBe(502);
+    expect((await call(world, '/api/packs', { method: 'POST', body: { repo: 'pablito-craft/ghost' } })).status).toBe(422);
+  });
+});
+
 describe('rebuild and builds', () => {
   it('dispatches a forced rebuild', async () => {
     const world = await createWorld();

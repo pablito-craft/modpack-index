@@ -4,7 +4,7 @@ import { hmacHeader, makeEnv } from './helpers';
 
 const sources = [{ repo: 'pablito-craft/pablito-reborn' }];
 
-async function post(payload: unknown, opts: { event?: string; secret?: string; fetchFn?: typeof fetch } = {}) {
+async function post(payload: unknown, opts: { event?: string; secret?: string; fetchFn?: typeof fetch; loader?: () => Promise<{ repo: string; branch?: string }[]> } = {}) {
   const body = JSON.stringify(payload);
   const req = new Request('https://x/hook', {
     method: 'POST',
@@ -21,7 +21,7 @@ async function post(payload: unknown, opts: { event?: string; secret?: string; f
       calls.push({ url: String(url), body: String(init?.body) });
       return new Response(null, { status: 204 });
     }) as typeof fetch);
-  const res = await handleHook(req, makeEnv(), sources, fetchFn);
+  const res = await handleHook(req, makeEnv(), opts.loader ?? (async () => sources), fetchFn);
   return { res, calls };
 }
 
@@ -71,5 +71,25 @@ describe('handleHook', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe('https://api.github.com/repos/pablito-craft/modpack-index/dispatches');
     expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({ event_type: 'pack-updated' });
+  });
+
+  it('does not load sources.json when the signature is invalid', async () => {
+    let loaded = 0;
+    const { res } = await post(push(['pack.toml']), { secret: 'wrong', loader: async () => { loaded++; return sources; } });
+    expect(res.status).toBe(401);
+    expect(loaded).toBe(0);
+  });
+
+  it('follows the branch configured in sources.json', async () => {
+    const custom = [{ repo: 'pablito-craft/pablito-reborn', branch: 'release' }];
+    const onRelease = await post(push(['pack.toml'], undefined, 'refs/heads/release'), { loader: async () => custom });
+    expect(onRelease.calls).toHaveLength(1);
+    const onMain = await post(push(['pack.toml']), { loader: async () => custom });
+    expect(onMain.calls).toEqual([]);
+  });
+
+  it('dispatches when GitHub truncated the commit list', async () => {
+    const many = { ...push(['README.md']), commits: Array.from({ length: 20 }, () => ({ added: [], removed: [], modified: ['README.md'] })) };
+    expect((await post(many)).calls).toHaveLength(1);
   });
 });
