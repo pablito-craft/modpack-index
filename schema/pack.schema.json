@@ -1,0 +1,151 @@
+{
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "description",
+    "icon",
+    "version",
+    "minecraft",
+    "loader",
+    "category",
+    "subcategory",
+    "repo",
+    "packUrl",
+    "updatedAt",
+    "modCount",
+    "mods"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "icon": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "minecraft": {
+      "type": "string",
+      "minLength": 1
+    },
+    "loader": {
+      "type": "object",
+      "required": [
+        "type",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "neoforge",
+            "forge",
+            "fabric",
+            "quilt"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "subcategory": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "repo": {
+      "type": "string"
+    },
+    "packUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "modCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "name",
+          "version",
+          "slug",
+          "url",
+          "source",
+          "side"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "enum": [
+              "modrinth",
+              "curseforge",
+              "other"
+            ]
+          },
+          "side": {
+            "enum": [
+              "both",
+              "client",
+              "server"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

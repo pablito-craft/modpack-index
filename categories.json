@@ -1,0 +1,300 @@
+[
+  {
+    "id": "adventure",
+    "name": {
+      "pt-BR": "Aventura",
+      "en-US": "Adventure",
+      "es": "Aventura"
+    },
+    "subcategories": [
+      {
+        "id": "story",
+        "name": {
+          "pt-BR": "Narrativa",
+          "en-US": "Story",
+          "es": "Narrativa"
+        }
+      },
+      {
+        "id": "dungeons",
+        "name": {
+          "pt-BR": "Masmorras",
+          "en-US": "Dungeons",
+          "es": "Mazmorras"
+        }
+      },
+      {
+        "id": "bosses",
+        "name": {
+          "pt-BR": "Chefes",
+          "en-US": "Bosses",
+          "es": "Jefes"
+        }
+      },
+      {
+        "id": "rpg",
+        "name": {
+          "pt-BR": "RPG",
+          "en-US": "RPG",
+          "es": "RPG"
+        }
+      }
+    ]
+  },
+  {
+    "id": "technology",
+    "name": {
+      "pt-BR": "Tecnologia",
+      "en-US": "Technology",
+      "es": "Tecnologia"
+    },
+    "subcategories": [
+      {
+        "id": "automation",
+        "name": {
+          "pt-BR": "Automação",
+          "en-US": "Automation",
+          "es": "Automatización"
+        }
+      },
+      {
+        "id": "industrial",
+        "name": {
+          "pt-BR": "Industrial",
+          "en-US": "Industrial",
+          "es": "Industrial"
+        }
+      },
+      {
+        "id": "space",
+        "name": {
+          "pt-BR": "Espaço",
+          "en-US": "Space",
+          "es": "Espacio"
+        }
+      }
+    ]
+  },
+  {
+    "id": "magic",
+    "name": {
+      "pt-BR": "Magia",
+      "en-US": "Magic",
+      "es": "Magia"
+    },
+    "subcategories": [
+      {
+        "id": "spells",
+        "name": {
+          "pt-BR": "Feitiços",
+          "en-US": "Spells",
+          "es": "Hechizos"
+        }
+      },
+      {
+        "id": "alchemy",
+        "name": {
+          "pt-BR": "Alquimia",
+          "en-US": "Alchemy",
+          "es": "Alquimia"
+        }
+      },
+      {
+        "id": "mythology",
+        "name": {
+          "pt-BR": "Mitologia",
+          "en-US": "Mythology",
+          "es": "Mitologia"
+        }
+      }
+    ]
+  },
+  {
+    "id": "exploration",
+    "name": {
+      "pt-BR": "Exploração",
+      "en-US": "Exploration",
+      "es": "Exploración"
+    },
+    "subcategories": [
+      {
+        "id": "biomes",
+        "name": {
+          "pt-BR": "Biomas",
+          "en-US": "Biomes",
+          "es": "Biomas"
+        }
+      },
+      {
+        "id": "structures",
+        "name": {
+          "pt-BR": "Estruturas",
+          "en-US": "Structures",
+          "es": "Estructuras"
+        }
+      },
+      {
+        "id": "maps",
+        "name": {
+          "pt-BR": "Mapas",
+          "en-US": "Maps",
+          "es": "Mapas"
+        }
+      }
+    ]
+  },
+  {
+    "id": "survival",
+    "name": {
+      "pt-BR": "Sobrevivência",
+      "en-US": "Survival",
+      "es": "Supervivencia"
+    },
+    "subcategories": [
+      {
+        "id": "hardcore",
+        "name": {
+          "pt-BR": "Hardcore",
+          "en-US": "Hardcore",
+          "es": "Hardcore"
+        }
+      },
+      {
+        "id": "realistic",
+        "name": {
+          "pt-BR": "Realista",
+          "en-US": "Realistic",
+          "es": "Realista"
+        }
+      },
+      {
+        "id": "building",
+        "name": {
+          "pt-BR": "Construção",
+          "en-US": "Building",
+          "es": "Construcción"
+        }
+      }
+    ]
+  },
+  {
+    "id": "quests",
+    "name": {
+      "pt-BR": "Missões",
+      "en-US": "Quests",
+      "es": "Misiones"
+    },
+    "subcategories": [
+      {
+        "id": "progression",
+        "name": {
+          "pt-BR": "Progressão",
+          "en-US": "Progression",
+          "es": "Progresión"
+        }
+      },
+      {
+        "id": "skyblock",
+        "name": {
+          "pt-BR": "Skyblock",
+          "en-US": "Skyblock",
+          "es": "Skyblock"
+        }
+      }
+    ]
+  },
+  {
+    "id": "vanilla-plus",
+    "name": {
+      "pt-BR": "Vanilla Plus",
+      "en-US": "Vanilla Plus",
+      "es": "Vanilla Plus"
+    },
+    "subcategories": [
+      {
+        "id": "quality-of-life",
+        "name": {
+          "pt-BR": "Qualidade de vida",
+          "en-US": "Quality of life",
+          "es": "Calidad de vida"
+        }
+      },
+      {
+        "id": "content",
+        "name": {
+          "pt-BR": "Conteúdo",
+          "en-US": "Content",
+          "es": "Contenido"
+        }
+      },
+      {
+        "id": "decoration",
+        "name": {
+          "pt-BR": "Decoração",
+          "en-US": "Decoration",
+          "es": "Decoración"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lightweight",
+    "name": {
+      "pt-BR": "Leve",
+      "en-US": "Lightweight",
+      "es": "Ligero"
+    },
+    "subcategories": [
+      {
+        "id": "performance",
+        "name": {
+          "pt-BR": "Desempenho",
+          "en-US": "Performance",
+          "es": "Rendimiento"
+        }
+      },
+      {
+        "id": "visuals",
+        "name": {
+          "pt-BR": "Visual",
+          "en-US": "Visuals",
+          "es": "Visuales"
+        }
+      },
+      {
+        "id": "utility",
+        "name": {
+          "pt-BR": "Utilidades",
+          "en-US": "Utility",
+          "es": "Utilidades"
+        }
+      }
+    ]
+  },
+  {
+    "id": "kitchen-sink",
+    "name": {
+      "pt-BR": "Kitchen Sink",
+      "en-US": "Kitchen Sink",
+      "es": "Kitchen Sink"
+    },
+    "subcategories": [
+      {
+        "id": "large",
+        "name": {
+          "pt-BR": "Grande",
+          "en-US": "Large",
+          "es": "Grande"
+        }
+      },
+      {
+        "id": "mixed",
+        "name": {
+          "pt-BR": "Misto",
+          "en-US": "Mixed",
+          "es": "Mixto"
+        }
+      }
+    ]
+  }
+]
