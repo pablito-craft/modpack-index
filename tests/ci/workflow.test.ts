@@ -48,4 +48,9 @@ describe('build workflow', () => {
   it('serializes runs so deploys do not overlap', () => {
     expect(workflow.concurrency.group).toBe('index-build');
   });
+
+  it('only deploys when an index was written', () => {
+    const deploy = steps.find((s) => (s.run ?? '').includes('wrangler pages deploy'));
+    expect(deploy?.if).toContain("hashFiles('dist/index.json')");
+  });
 });

@@ -121,4 +121,18 @@ describe('buildIndex', () => {
     });
     expect(result.packs[0]?.name).toBe('P');
   });
+
+  it('rejects a pack whose data violates the schema and keeps the previous entry', async () => {
+    const result = await buildIndex({
+      sources: [{ repo: 'o/___' }, { repo: 'o/a' }],
+      categories,
+      gh: fakeGithub({ 'o/___': repoFiles('1'), 'o/a': repoFiles('1') }),
+      enrich,
+      previous: new Map(),
+      force: false,
+    });
+    expect(result.packs.map((p) => p.id)).toEqual(['a']);
+    expect(result.errors[0]).toMatchObject({ repo: 'o/___' });
+    expect(result.errors[0]?.message).toMatch(/schema/i);
+  });
 });

@@ -41,8 +41,10 @@ jobs:
           FLAG=""
           if [ "$FORCE" = "true" ]; then FLAG="--force"; fi
           node dist-cli/cli.js --out dist --previous-url "${{ vars.PAGES_URL }}" $FLAG
-      - run: mkdir -p dist/admin && cp -r admin/dist/. dist/admin/
-      - env:
+      - if: ${{ hashFiles('dist/index.json') != '' }}
+        run: mkdir -p dist/admin && cp -r admin/dist/. dist/admin/
+      - if: ${{ hashFiles('dist/index.json') != '' }}
+        env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler pages deploy dist --project-name "${{ vars.PAGES_PROJECT }}" --branch main

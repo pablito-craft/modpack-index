@@ -128,4 +128,20 @@ describe('createGithubSource', () => {
     expect(await gh.getText('o/r', 'missing.toml', 'main')).toBeNull();
     expect(seen[0]).toBe('https://raw.githubusercontent.com/o/r/main/a.toml');
   });
+
+  it('retries 5xx and 429 responses and then succeeds', async () => {
+    const statuses = [502, 429];
+    const fetchFn = (async () => {
+      const status = statuses.shift();
+      return status ? new Response('', { status }) : new Response('ok');
+    }) as typeof fetch;
+    const gh = createGithubSource(undefined, fetchFn, { sleep: async () => {} });
+    expect(await gh.getText('o/r', 'a.toml', 'main')).toBe('ok');
+  });
+
+  it('throws after repeated server errors', async () => {
+    const fetchFn = (async () => new Response('', { status: 500 })) as typeof fetch;
+    const gh = createGithubSource(undefined, fetchFn, { sleep: async () => {} });
+    await expect(gh.getText('o/r', 'a.toml', 'main')).rejects.toThrow(/500/);
+  });
 });

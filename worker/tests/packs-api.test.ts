@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearJwksCache } from '../src/access';
 import { addAdmin, getAdmin } from '../src/admins';
 import { handleApi } from '../src/packs-api';
@@ -137,5 +137,26 @@ describe('admins', () => {
     const post = await call(world, '/api/admins', { method: 'POST', email: 'a@example.com', body: { email: 'b@example.com', role: 'admin' } });
     expect(post.status).toBe(403);
     expect((await call(world, '/api/packs', { email: 'a@example.com' })).status).toBe(200);
+  });
+});
+
+describe('rate limit and action log', () => {
+  it('logs every mutating action with the actor', async () => {
+    const world = await createWorld();
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await call(world, '/api/rebuild', { method: 'POST' });
+    const entries = log.mock.calls.map((c) => JSON.parse(String(c[0])));
+    log.mockRestore();
+    expect(entries).toContainEqual(expect.objectContaining({ action: 'rebuild', email: 'owner@example.com' }));
+  });
+
+  it('answers 429 after 20 mutations in the same minute and does not dispatch more builds', async () => {
+    const world = await createWorld();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    for (let i = 0; i < 20; i++) expect((await call(world, '/api/rebuild', { method: 'POST' })).status).toBe(202);
+    expect((await call(world, '/api/rebuild', { method: 'POST' })).status).toBe(429);
+    expect(world.state.dispatches).toHaveLength(20);
+    expect((await call(world, '/api/packs')).status).toBe(200);
+    vi.restoreAllMocks();
   });
 });

@@ -9,6 +9,19 @@ import { HttpError } from './errors';
 import { readSources, updateSources } from './github-commit';
 import { dispatchWorkflow } from './hook';
 
+const MUTATIONS_PER_MINUTE = 20;
+
+async function enforceRateLimit(env: Env, email: string): Promise<void> {
+  const key = `rate:${email}:${Math.floor(Date.now() / 60000)}`;
+  const used = Number((await env.ADMINS.get(key)) ?? 0);
+  if (used >= MUTATIONS_PER_MINUTE) throw new HttpError(429, 'Too many changes, try again in a minute');
+  await env.ADMINS.put(key, String(used + 1), { expirationTtl: 120 });
+}
+
+function audit(admin: Admin, action: string, detail: Record<string, unknown> = {}): void {
+  console.log(JSON.stringify({ action, email: admin.email, at: new Date().toISOString(), ...detail }));
+}
+
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
 async function readBody(req: Request): Promise<Record<string, unknown>> {
@@ -65,6 +78,7 @@ async function route(req: Request, env: Env, admin: Admin, fetchFn: typeof fetch
       throw new HttpError(409, 'Pack already in sources.json');
     }
     await validateNewPack(env, repo, fetchFn);
+    audit(admin, 'add-pack', { repo });
     await updateSources(env, admin.email, (current) => [...current, { repo }], `feat(sources): add ${repo}`, fetchFn);
     await dispatchWorkflow(env, false, fetchFn);
     return json({ id: toPackId(repo), repo }, 201);
@@ -75,12 +89,14 @@ async function route(req: Request, env: Env, admin: Admin, fetchFn: typeof fetch
     const id = decodeURIComponent(packMatch[1] as string);
     const { list } = await readSources(env, fetchFn);
     if (!list.some((s) => toPackId(s.repo) === id)) throw new HttpError(404, 'Pack not found');
+    audit(admin, 'remove-pack', { id });
     await updateSources(env, admin.email, (current) => current.filter((s) => toPackId(s.repo) !== id), `feat(sources): remove ${id}`, fetchFn);
     await dispatchWorkflow(env, false, fetchFn);
     return json({ id });
   }
 
   if (pathname === '/api/rebuild' && method === 'POST') {
+    audit(admin, 'rebuild');
     await dispatchWorkflow(env, true, fetchFn);
     return json({ queued: true }, 202);
   }
@@ -108,13 +124,16 @@ async function route(req: Request, env: Env, admin: Admin, fetchFn: typeof fetch
 
   if (pathname === '/api/admins' && method === 'POST') {
     const body = await readBody(req);
+    audit(admin, 'add-admin', { target: String(body.email ?? ''), role: body.role });
     const created = await addAdmin(env, admin, String(body.email ?? ''), body.role as Admin['role']);
     return json(created, 201);
   }
 
   const adminMatch = pathname.match(/^\/api\/admins\/([^/]+)$/);
   if (adminMatch && method === 'DELETE') {
-    await removeAdmin(env, admin, decodeURIComponent(adminMatch[1] as string));
+    const target = decodeURIComponent(adminMatch[1] as string);
+    audit(admin, 'remove-admin', { target });
+    await removeAdmin(env, admin, target);
     return json({ removed: true });
   }
 
@@ -129,6 +148,7 @@ export async function handleApi(req: Request, env: Env, fetchFn: typeof fetch = 
     if (req.method !== 'GET' && req.headers.get('Origin') !== new URL(req.url).origin) {
       throw new HttpError(403, 'Origin not allowed');
     }
+    if (req.method !== 'GET') await enforceRateLimit(env, admin.email);
     return await route(req, env, admin, fetchFn);
   } catch (error) {
     if (error instanceof HttpError) return Response.json({ error: error.message }, { status: error.status });

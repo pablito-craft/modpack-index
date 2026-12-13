@@ -9,15 +9,28 @@ export function rawUrl(repo: string, path: string, ref: string): string {
   return `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(ref)}/${encoded}`;
 }
 
-export function createGithubSource(token?: string, fetchFn: typeof fetch = fetch): GithubSource {
+const ATTEMPTS = 4;
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export function createGithubSource(
+  token?: string,
+  fetchFn: typeof fetch = fetch,
+  options: { sleep?: (ms: number) => Promise<void> } = {},
+): GithubSource {
+  const sleep = options.sleep ?? defaultSleep;
   const headers: Record<string, string> = { 'User-Agent': 'modpack-index' };
   const authHeaders = token ? { ...headers, Authorization: `Bearer ${token}` } : headers;
 
   async function get(url: string, withAuth: boolean): Promise<Response | null> {
-    const response = await fetchFn(url, { headers: withAuth ? authHeaders : headers });
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`GET ${url} failed with ${response.status}`);
-    return response;
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetchFn(url, { headers: withAuth ? authHeaders : headers });
+      if (response.status === 404) return null;
+      if (response.ok) return response;
+      const retryable = response.status === 429 || response.status >= 500;
+      if (!retryable || attempt === ATTEMPTS) throw new Error(`GET ${url} failed with ${response.status}`);
+      const retryAfter = Number(response.headers.get('retry-after'));
+      await sleep(retryAfter > 0 ? retryAfter * 1000 : 500 * 2 ** attempt);
+    }
   }
 
   return {

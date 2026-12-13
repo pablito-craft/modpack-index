@@ -29,11 +29,11 @@ async function getJson<T>(path: string, ids: string[], fetchFn: typeof fetch, sl
     const response = await fetchFn(url, { headers: { 'User-Agent': 'modpack-index' } });
     if (response.ok) return (await response.json()) as T[];
     const retryable = response.status === 429 || response.status >= 500;
-    if (!retryable || attempt === ATTEMPTS) return [];
+    if (!retryable || attempt === ATTEMPTS) throw new Error(`Modrinth request failed (${response.status})`);
     const retryAfter = Number(response.headers.get('retry-after'));
     await (sleep ?? defaultSleep)(retryAfter > 0 ? retryAfter * 1000 : 500 * 2 ** attempt);
   }
-  return [];
+  throw new Error('Modrinth request failed');
 }
 
 function chunks<T>(items: T[]): T[][] {

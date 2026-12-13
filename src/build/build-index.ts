@@ -3,6 +3,7 @@ import type { CategoryDef, PackFull, Source } from '../shared/types';
 import { buildPack } from './build-pack';
 import type { GithubSource } from './github';
 import type { enrichMods } from './modrinth';
+import { packSchemaError } from './validate';
 
 export interface BuildIndexArgs {
   sources: Source[];
@@ -39,6 +40,10 @@ export async function buildIndex(args: BuildIndexArgs): Promise<BuildIndexResult
         previous: args.force ? undefined : previous,
         now: args.now,
       });
+      if (!result.skipped) {
+        const problem = packSchemaError({ ...result.pack, icon: null });
+        if (problem) throw new Error(`${source.repo} ${problem}`);
+      }
       packs.push(result.pack);
       const icon = result.skipped ? previousIcon : result.icon;
       if (icon) icons.set(id, icon);

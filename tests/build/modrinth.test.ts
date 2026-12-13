@@ -66,10 +66,9 @@ describe('enrichMods', () => {
     expect(entry?.version).toBe('v-abc');
   });
 
-  it('falls back after repeated server errors without throwing', async () => {
+  it('throws when retries are exhausted so a degraded list is never published', async () => {
     const { fn } = fakeModrinth({ failures: [500, 500, 500, 500] });
-    const [entry] = await enrichMods([mod('abc')], fn, noSleep);
-    expect(entry).toMatchObject({ name: 'file-abc', version: null });
+    await expect(enrichMods([mod('abc')], fn, noSleep)).rejects.toThrow(/modrinth/i);
   });
 
   it('does not request anything for non-modrinth mods', async () => {
