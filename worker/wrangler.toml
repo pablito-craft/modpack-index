@@ -1,18 +1,17 @@
 name = "modpack-index"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
-
-[vars]
-INDEX_REPO = "pablito-craft/modpack-index"
-ACCESS_TEAM_DOMAIN = "REPLACE.cloudflareaccess.com"
-ACCESS_AUD = "REPLACE"
-OWNER_EMAIL = "REPLACE"
-
-[[kv_namespaces]]
-binding = "ADMINS"
-id = "ca2ef71fe4b54ed78137eff580e59130"
-
 routes = [
   { pattern = "modpacks.birblabs.com/hook", zone_name = "birblabs.com" },
   { pattern = "modpacks.birblabs.com/api/*", zone_name = "birblabs.com" },
 ]
+
+# Secrets set with wrangler secret put: OWNER_EMAIL, WEBHOOK_SECRET, GITHUB_TOKEN
+[vars]
+INDEX_REPO = "pablito-craft/modpack-index"
+ACCESS_TEAM_DOMAIN = "vslima-2003.cloudflareaccess.com"
+ACCESS_AUD = "d35352ae8d5040f8b7c0ddb82c9bbf033ab81964ac89bde4187528099edfa899"
+
+[[kv_namespaces]]
+binding = "ADMINS"
+id = "ca2ef71fe4b54ed78137eff580e59130"
